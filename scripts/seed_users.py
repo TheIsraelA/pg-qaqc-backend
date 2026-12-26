@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import select
 
 from app.core.security import hash_password
@@ -22,6 +24,7 @@ with SessionLocal() as db:
                 role=role,
                 hashed_password=hash_password("ChangeMe123!"),
                 is_active=True,
+                created_at=datetime.now(timezone.utc),
             )
         )
         print(f"created: {email}")

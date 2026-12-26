@@ -75,6 +75,7 @@ Generate a secret key with:
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 Optional settings: `JWT_ALGORITHM` (default `HS256`) and `ACCESS_TOKEN_EXPIRE_MINUTES` (default `30`).
+Set `CORS_ALLOWED_ORIGINS` to a comma-separated list of frontend origins. The default includes the local Vite origin and the deployed frontend.
 
 ### 4. Run the migrations
 ```bash
@@ -84,6 +85,7 @@ alembic upgrade head
 ### 5. Seed development users
 ```bash
 python -m scripts.seed_users
+python -m scripts.seed_dashboard
 ```
 This creates a test supervisor and a test team member. These accounts are for local development only. Never use them in production.
 
@@ -92,6 +94,10 @@ This creates a test supervisor and a test team member. These accounts are for lo
 uvicorn app.main:app --reload
 ```
 Open http://localhost:8000/docs to try the API.
+
+The dashboard sample data is explicitly development-only and is not loaded by the application. Apply the migrations, seed users, then run `python -m scripts.seed_dashboard` when a local dashboard needs sample numbers. The dashboard seed can be run repeatedly without adding duplicate rows.
+
+Start the frontend from its repository with `npm run dev`. It uses the Vite `/api` proxy, so the API should be listening on port 8000.
 
 ## API overview
 
@@ -106,6 +112,8 @@ All routes are under `/api/v1`.
 | GET | `/submissions` | Signed-in user | List submissions (own for team members, all for supervisors) |
 | GET | `/submissions/{id}` | Signed-in user | Get one submission |
 | POST | `/submissions/{id}/close` | Supervisor only | Close a submission |
+| GET | `/dashboard/*` | Supervisor only | Organization-wide QA/QC dashboard metrics |
+| GET | `/notifications/unread-count` | Signed-in user | Count unread notifications for the current user |
 
 Protected routes expect the header `Authorization: Bearer <access_token>`.
 
